@@ -1,5 +1,5 @@
-import { PluginSettingTab, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems } from './license/github-obsidian';
+import { PluginSettingTab, type SettingDefinitionItem, type Setting } from 'obsidian';
+import { sponsorsSettingItems, proNoticeKind, renderProValueCard } from './license/github-obsidian';
 import { helloSettingItems } from './hello/settings';
 import { PRO_UI, SIZE_LEAD, isPro, proNotice } from './pro';
 import { defaultSize, type CssSize } from './size';
@@ -75,7 +75,7 @@ export class RelativeImageWidthSettingTab extends PluginSettingTab {
 					? `Pro is on: the default image size and the note property ${NOTE_PROPERTY} work.`
 					: 'Free version: percent, em, rem, vw and vh sizes in image links, and Pandoc attributes. Pro adds a default size for images without a size, and a note property for one note.',
 			},
-			...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
+			{ name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'relative-image-width', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
 		];
 	}
 
