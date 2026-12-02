@@ -31,7 +31,7 @@ The Markdown image form takes the size after the alt text:
 
 A number is from more than 0 to 10000, with or without decimals. A size wider than the text column stops at the column, as a natural image does. You can mix units: `50%x120` is half the column wide and 120 pixels high.
 
-Free: all of the forms above in Live Preview and Reading view, and the Pandoc attributes. Pro: a default size for images without a size, and a note property. $15 one time or $5 a month: [Sponsor](https://notemods.com/pro/go?p=relative-image-width&s=readme).
+Free: all of the forms above in Live Preview and Reading view, and the Pandoc attributes. Pro: a default size for images without a size, and a note property. $29 once or $9 a month: [Sponsor](https://notemods.com/pro/go?p=relative-image-width&s=readme).
 
 ### What Obsidian does without it
 
