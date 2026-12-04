@@ -39,6 +39,7 @@ export function rulesFor(raw: string): string[] | null {
 
 /** Adds the rules for the size text of an embed alt (the part after the last "|") in the window of el. */
 export function addRule(el: Element, raw: string): void {
+	if (!el?.ownerDocument || typeof raw !== 'string') return;
 	const entry = sheetFor(el.ownerDocument);
 	if (!entry || entry.seen.has(raw) || entry.seen.size >= MAX_RULES) return;
 	entry.seen.add(raw);
@@ -47,6 +48,12 @@ export function addRule(el: Element, raw: string): void {
 
 /** Removes every rule sheet (plugin unload). */
 export function clearRules(): void {
-	for (const [doc, { sheet }] of sheets) doc.adoptedStyleSheets = doc.adoptedStyleSheets.filter((s) => s !== sheet);
+	for (const [doc, { sheet }] of sheets) {
+		try {
+			doc.adoptedStyleSheets = doc.adoptedStyleSheets.filter((s) => s !== sheet);
+		} catch {
+			// Ignore closed popout windows.
+		}
+	}
 	sheets.clear();
 }

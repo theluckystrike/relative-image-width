@@ -16,6 +16,8 @@ describe('RelativeImageWidthPlugin', () => {
 	it('repairs bad saved settings', () => {
 		expect(normalizeSettings({ pandoc: 'yes' as never, defaultSize: 5 as never })).toEqual(DEFAULT_SETTINGS);
 		expect(normalizeSettings(null)).toEqual(DEFAULT_SETTINGS);
+		expect(normalizeSettings([] as never)).toEqual(DEFAULT_SETTINGS);
+		expect(normalizeSettings('corrupt' as never)).toEqual(DEFAULT_SETTINGS);
 		expect(normalizeSettings({ pandoc: true, defaultSize: ' 100% ' })).toEqual({ pandoc: true, defaultSize: '100%' });
 	});
 
@@ -24,5 +26,13 @@ describe('RelativeImageWidthPlugin', () => {
 		expect(effectiveOptions(s, false).fallback).toBeNull();
 		expect(effectiveOptions(s, true).fallback?.(undefined)).toEqual({ width: '100%', height: null });
 		expect(effectiveOptions(s, true).fallback?.('20rem')).toEqual({ width: '20rem', height: null });
+	});
+
+	it('guards lifecycle methods after onunload', () => {
+		const app = App.createConfigured__({ files: { 'notes/a.md': '# Hello world' } });
+		const plugin = new RelativeImageWidthPlugin(app as never, manifest as never);
+		plugin.onunload();
+		expect(() => plugin.refreshAll()).not.toThrow();
+		expect(() => plugin.onMetadataChanged(null as never, undefined)).not.toThrow();
 	});
 });

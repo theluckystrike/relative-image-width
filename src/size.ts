@@ -95,7 +95,7 @@ function pandocValue(raw: string, side: 'width' | 'height'): string | null {
  */
 export function parsePandocAttrs(text: string): PandocAttrs | null {
 	if (typeof text !== 'string' || text.length > 300) return null;
-	const m = /^\{([^{}\n]*)\}$/.exec(text.trim());
+	const m = /^\{([^{}\r\n]*)\}$/.exec(text.trim());
 	if (!m) return null;
 	const out: PandocAttrs = { id: null, classes: [], width: null, height: null };
 	const items = (m[1] ?? '').match(/[^\s"'=]+=(?:"[^"]*"|'[^']*'|[^\s"']+)|[^\s]+/g) ?? [];
@@ -125,16 +125,21 @@ export function parsePandocAttrs(text: string): PandocAttrs | null {
 }
 
 /** Image links: a wikilink embed ![[...]] or a Markdown image ![alt](target), followed at once by "{". */
-const LINK_THEN_ATTRS = /(!\[\[[^\]\n]+\]\]|!\[[^\]\n]*\]\([^)\n]*\))(\{[^{}\n]*\})/g;
+const LINK_THEN_ATTRS = /(!\[\[[^\]\r\n]+\]\]|!\[[^\]\r\n]*\]\([^)\r\n]*\))(\{[^{}\r\n]*\})/g;
 
 const IMAGE_EXT = /\.(png|jpe?g|gif|webp|svg|bmp|avif|ico|tiff?)$/i;
 
 /** True when the link of ![[target|...]] or ![alt](target "title") names an image file. A note or a PDF is not. */
 export function isImageLink(link: string): boolean {
+	if (typeof link !== 'string' || !link) return false;
 	let target: string;
-	if (link.startsWith('![[')) target = (link.slice(3, -2).split('|')[0] ?? '').split('#')[0] ?? '';
-	else {
-		const inner = link.slice(link.indexOf('](') + 2, -1).trim();
+	if (link.startsWith('![[')) {
+		if (!link.endsWith(']]')) return false;
+		target = (link.slice(3, -2).split('|')[0] ?? '').split('#')[0] ?? '';
+	} else {
+		const sep = link.indexOf('](');
+		if (sep < 0 || !link.endsWith(')')) return false;
+		const inner = link.slice(sep + 2, -1).trim();
 		const m = /^<([^>]*)>/.exec(inner);
 		target = (m ? (m[1] ?? '') : (inner.split(/\s+/)[0] ?? '')).split(/[?#]/)[0] ?? '';
 	}

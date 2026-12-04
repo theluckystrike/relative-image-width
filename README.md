@@ -31,7 +31,7 @@ The Markdown image form takes the size after the alt text:
 
 A number is from more than 0 to 10000, with or without decimals. A size wider than the text column stops at the column, as a natural image does. You can mix units: `50%x120` is half the column wide and 120 pixels high.
 
-Free: all of the forms above in Live Preview and Reading view, and the Pandoc attributes. Pro: a default size for images without a size, and a note property. $29 once or $9 a month: [Sponsor](https://notemods.com/pro/go?p=relative-image-width&s=readme).
+The free tier includes all of the forms above in Live Preview and Reading view, plus Pandoc attributes. Pro adds a default size for images without a size and a note property. Pro costs [$29 once](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=relative-image-width) or [$9 a month](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564&frequency=recurring&metadata_source=relative-image-width).
 
 ### What Obsidian does without it
 
@@ -146,7 +146,7 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 
 Plugin page: [relative-image-width](https://notemods.com/plugins/relative-image-width/).
 
-Report bugs and ask for features in the GitHub issues of this repository. Add your Obsidian version and a small sample note.
+Find free utilities at [NoteMods tools](https://notemods.com/tools/) or grab the [NoteMods starter vault](https://notemods.com/starter-vault/). Report bugs and ask for features in the GitHub issues of this repository. Add your Obsidian version and a small sample note.
 
 ## Community
 

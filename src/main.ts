@@ -48,10 +48,17 @@ export default class RelativeImageWidthPlugin extends Plugin {
 		);
 		// Pro: a change of the note property sizes the images of that note again.
 		this.registerEvent(
-			this.app.metadataCache.on('changed', (file, _data, cache) => this.onMetadataChanged(file, cache.frontmatter)),
+			this.app.metadataCache.on('changed', (file, _data, cache) => this.onMetadataChanged(file, cache?.frontmatter)),
 		);
+		this.registerEvent(this.app.vault.on('delete', (file) => this.lastProperty.delete(file.path)));
+		this.registerEvent(this.app.vault.on('rename', (file, oldPath) => {
+			const prev = this.lastProperty.get(oldPath);
+			this.lastProperty.delete(oldPath);
+			if (prev !== undefined) this.lastProperty.set(file.path, prev);
+		}));
 
 		this.app.workspace.onLayoutReady(() => {
+			if (this.unloaded) return;
 			void pro.refresh();
 			this.registerInterval(window.setInterval(() => void pro.refresh(), PRO_TICK_MS));
 			// Reading views that rendered before the plugin loaded.
@@ -62,6 +69,9 @@ export default class RelativeImageWidthPlugin extends Plugin {
 	onunload(): void {
 		this.unloaded = true;
 		this.refreshSoon.cancel();
+		this.lastProperty.clear();
+		this.pro = null;
+		this.settingTab = null;
 		clearTracked();
 		clearRules();
 		resetPro();
@@ -87,6 +97,7 @@ export default class RelativeImageWidthPlugin extends Plugin {
 	/** Pro: a change of the note property sizes the images of that note again. A free user who sets the property in
 	 * the open note gets the Pro notice, once in each session. */
 	onMetadataChanged(file: TFile, fm: Record<string, unknown> | undefined): void {
+		if (this.unloaded || !file) return;
 		if (!this.propertyChanged(file, fm)) return;
 		if (!isPro()) {
 			if (!this.propertyNoticeShown && fm?.[NOTE_PROPERTY] != null && this.app.workspace.getActiveFile()?.path === file.path) {
@@ -110,6 +121,7 @@ export default class RelativeImageWidthPlugin extends Plugin {
 
 	/** Settings or Pro changed: size the images in every editor and Reading view again. */
 	refreshAll(): void {
+		if (this.unloaded) return;
 		redrawViews();
 		this.rerenderReading();
 	}
