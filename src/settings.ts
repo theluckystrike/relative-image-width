@@ -75,7 +75,24 @@ export class RelativeImageWidthSettingTab extends PluginSettingTab {
 					? `Pro is on: the default image size and the note property ${NOTE_PROPERTY} work.`
 					: 'Free version: percent, em, rem, vw and vh sizes in image links, and Pandoc attributes. Pro adds a default size for images without a size, and a note property for one note.',
 			},
-			{ name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'relative-image-width', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
+			{
+				name: 'Pro catalog value',
+				visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch',
+				render: (setting: Setting) => {
+					setting.settingEl.empty();
+					renderProValueCard(setting.settingEl, {
+						pluginId: 'relative-image-width',
+						surface: 'settings',
+						detail: PRO_UI.proSummary,
+						proFeatures: [
+							'Set a vault-wide default size for every embedded image without an explicit width',
+							'Override the default per note using the image-width frontmatter property',
+							'Apply percent, em, rem, vw, and vh defaults while keeping per-link sizes highest priority',
+						],
+					});
+				},
+			},
+			...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
 		];
 	}
 
